@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Softcopy Photobooth — Natal PMK Daniel 2026</title>
+  <style>
+    :root {
+      --bg-canvas: #090e16;
+      --bg-deep: #0e1622;
+      --surface-card: #121d2d;
+      --hairline: rgba(148, 179, 214, 0.18);
+      --hairline-strong: rgba(148, 179, 214, 0.34);
+      --text-primary: #f4f7fb;
+      --text-secondary: #b4c6d8;
+      --text-muted: #7288a1;
+      --xmas-pine: #16a34a;
+      --xmas-pine-bright: #4ade80;
+      --xmas-gold: #f5c076;
+      --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 150ms ease, transform 120ms ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-primary {
+      background-color: var(--xmas-pine);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-card);
+      border-color: var(--hairline-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--xmas-gold);
+    }
+
+    @keyframes gentleNudge {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, 5px, 0); }
+    }
+
+    .ascii-hero {
+      position: relative;
+      min-height: 90svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px 28px;
+      border-bottom: 1px dashed var(--hairline-strong);
+      overflow: hidden;
+    }
+
+    .ascii-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hero-top-tag {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      color: var(--xmas-pine-bright);
+      background-color: rgba(9, 14, 22, 0.8);
+      border: 1px dashed rgba(74, 222, 128, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .hero-bottom {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ascii-greeting {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background-color: rgba(9, 14, 22, 0.84);
+      border: 1px solid rgba(245, 192, 118, 0.32);
+    }
+
+    .ascii-greeting-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--xmas-gold);
+    }
+
+    .ascii-greeting-sub {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .scroll-cue-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--xmas-gold);
+      background-color: rgba(16, 24, 36, 0.92);
+      color: var(--xmas-gold);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .scroll-cue-btn svg {
+      animation: gentleNudge 1.8s ease-in-out infinite;
+    }
+
+    .share-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 28px 16px 56px;
+    }
+
+    .share-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .share-brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: contain;
+      background-color: #ffffff;
+      border: 1px solid var(--hairline-strong);
+      padding: 2px;
+    }
+
+    .share-brand h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--xmas-gold);
+    }
+
+    .share-brand p {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-card {
+      text-align: center;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .main-photo-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .main-photo-card img {
+      max-width: 240px;
+      width: 100%;
+      margin: 0 auto 16px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .dl-full {
+      width: 100%;
+      height: 44px;
+    }
+
+    .raw-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .raw-item {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .raw-item img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .ios-hint {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <!-- Section 1: Animated 3D ASCII Christmas Tree Hero -->
+  <section id="asciiHero" class="ascii-hero" aria-label="Ucapan Natal animasi">
+    <canvas id="asciiCanvas" class="ascii-canvas"></canvas>
+    <div class="hero-top-tag">&lt; Winter.log // Natal PMK Daniel 2026 &gt;</div>
+
+    <div class="hero-bottom">
+      <div class="ascii-greeting">
+        <div class="ascii-greeting-title">Merry Christmas 2026</div>
+        <div class="ascii-greeting-sub">Winter.log: The Warmth of Grace — PMK Daniel</div>
+      </div>
+      <a id="scrollCueLink" href="#photosSection" class="scroll-cue-btn">
+        <span>Scroll ke bawah untuk lihat foto</span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Section 2: Photo Strip & Individual Downloads -->
+  <main id="photosSection" class="share-wrap">
+    <div class="share-brand">
+      <img id="brandLogo" src="./assets/logo_pmk_daniel.png" alt="Logo PMK Daniel" onerror="this.style.display='none'">
+      <div>
+        <h1>Softcopy Photobooth</h1>
+        <p id="sessionSub">Natal PMK Daniel 2026 — Winter.log</p>
+      </div>
+    </div>
+
+    <div id="statusBox" class="card status-card">
+      <div id="statusMsg">Memuat fotomu...</div>
+      <button id="retryLoadBtn" class="btn btn-secondary btn-sm hidden" type="button">Muat ulang</button>
+    </div>
+
+    <div id="photoContent" class="hidden">
+      <div class="main-photo-card">
+        <img id="compImg" alt="Hasil Photo Strip">
+        <button id="dlCompBtn" class="btn btn-primary dl-full" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Unduh photo strip
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">&gt; Foto asli satuan</div>
+        <div id="rawGrid" class="raw-grid"></div>
+        <div class="ios-hint">
+          Di iPhone atau Safari, jika gambar terbuka di tab baru, tekan dan tahan foto lalu pilih Simpan ke Foto.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const GITHUB_REPO = "Basnt-code/pmkphotobooth";
+      const GITHUB_BRANCH = "main";
+
+      const params = new URLSearchParams(window.location.search);
+      const rawSid = (params.get("s") || "").replace(/[^a-zA-Z0-9_-]/g, "");
+
+      const statusBox = document.getElementById("statusBox");
+      const statusMsg = document.getElementById("statusMsg");
+      const retryBtn = document.getElementById("retryLoadBtn");
+      const photoContent = document.getElementById("photoContent");
+
+      async function downloadViaBlob(url, filename, btnEl) {
+        const origText = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.textContent = "Mengunduh...";
+        try {
+          const res = await fetch(url, { mode: "cors" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const blob = await res.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+        } catch (_) {
+          window.open(url, "_blank", "noopener");
+        } finally {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origText;
+        }
+      }
+
+      async function loadSession() {
+        if (!rawSid) {
+          statusMsg.textContent = "Scan QR Code pada layar photobooth Natal PMK Daniel 2026 untuk melihat dan mengunduh softcopy fotomu.";
+          retryBtn.classList.add("hidden");
+          return;
+        }
+
+        statusBox.classList.remove("hidden");
+        photoContent.classList.add("hidden");
+        statusMsg.textContent = "Memuat softcopy fotomu...";
+        retryBtn.classList.add("hidden");
+
+        // Primary: raw.githubusercontent.com (instant ~1s after upload without waiting for Pages rebuild)
+        // Fallback: relative GitHub Pages path ./sessions/...
+        const baseCandidates = [];
+        if (GITHUB_REPO && !GITHUB_REPO.includes("__GITHUB")) {
+          baseCandidates.push(`https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/sessions/${rawSid}`);
+        }
+        baseCandidates.push(`./sessions/${rawSid}`);
+
+        let meta = null;
+        let activeBase = "";
+        for (const base of baseCandidates) {
+          try {
+            const r = await fetch(`${base}/meta.json?t=${Date.now()}`, { cache: "no-store" });
+            if (r.ok) {
+              meta = await r.json();
+              activeBase = base;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (!meta) {
+          statusMsg.textContent = "Foto masih sedang diunggah atau sesi belum ditemukan. Tunggu beberapa detik lalu ketuk Muat ulang.";
+          retryBtn.classList.remove("hidden");
+          return;
+        }
+
+        statusBox.classList.add("hidden");
+        photoContent.classList.remove("hidden");
+
+        if (meta.template_name) {
+          document.getElementById("sessionSub").textContent = `${meta.template_name} · Natal PMK Daniel 2026`;
+        }
+
+        const stripFile = meta.strip_file || "strip.jpg";
+        const stripUrl = `${activeBase}/${stripFile}`;
+        document.getElementById("compImg").src = stripUrl;
+
+        const dlBtn = document.getElementById("dlCompBtn");
+        dlBtn.onclick = () => downloadViaBlob(stripUrl, `Natal_PMK_Daniel_2026_Strip_${rawSid}.jpg`, dlBtn);
+
+        const grid = document.getElementById("rawGrid");
+        grid.innerHTML = "";
+        (meta.raw_files || []).forEach((fname, idx) => {
+          const url = `${activeBase}/${fname}`;
+          const card = document.createElement("div");
+          card.className = "raw-item";
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = `Foto ${idx + 1}`;
+          img.loading = "lazy";
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-secondary btn-sm";
+          b.textContent = `Unduh #${idx + 1}`;
+          b.addEventListener("click", () => downloadViaBlob(url, `PMK2026_${rawSid}_foto_${idx + 1}.jpg`, b));
+          card.appendChild(img);
+          card.appendChild(b);
+          grid.appendChild(card);
+        });
+      }
+
+      retryBtn.addEventListener("click", loadSession);
+      loadSession();
+
+      // 3D ASCII Christmas Tree inside hero section
+      const hero = document.getElementById("asciiHero");
+      const canvas = document.getElementById("asciiCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const GLYPHS_FRONT = ["@", "#", "%", "W", "*", "+"];
+      const GLYPHS_BACK = ["%", "+", "-", ":", "."];
+      const ORN_COLORS = ["#f43f5e", "#f5c076", "#7dd3fc", "#ffffff"];
+      const PINE_COLORS = ["#27754d", "#2f8f5b", "#3cad6e", "#56c785"];
+
+      const points = [];
+      for (let i = 0; i < 56; i++) {
+        const ang = (i / 56) * Math.PI * 2;
+        const r = (i % 2 === 0 ? 1 : 0.45) * 0.14;
+        points.push({ y: -0.96 + Math.sin(ang) * r * 0.45, r: Math.abs(Math.cos(ang)) * r, theta: i * 1.7, kind: "star", seed: i });
+      }
+      for (let i = 0; i < 360; i++) {
+        const t = i / 360;
+        const tierWave = 0.85 + 0.18 * ((t * 4.2) % 1);
+        const radius = (0.04 + t * 0.82) * tierWave;
+        points.push({
+          y: -0.82 + t * 1.54,
+          r: radius * (0.72 + (i % 5) * 0.07),
+          theta: i * 2.39996,
+          kind: i % 10 === 0 ? "ornament" : "pine",
+          seed: i,
+        });
+      }
+      for (let i = 0; i < 52; i++) {
+        points.push({ y: 0.82, r: 0.35 + (i % 4) * 0.18, theta: (i / 52) * Math.PI * 2, kind: "floor", seed: i });
+      }
+
+      const stars = Array.from({ length: 48 }, (_, i) => ({
+        rx: ((i * 73.1) % 100) / 100,
+        ry: ((i * 41.7) % 100) / 100,
+        phase: i * 0.8,
+        r: (i % 3 === 0) ? 1.5 : 1,
+      }));
+
+      let w = 0, h = 0, dpr = 1;
+      function resizeCanvas() {
+        const rect = hero.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width || window.innerWidth;
+        h = rect.height || window.innerHeight * 0.9;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      const startTime = performance.now();
+      function frame(now) {
+        const rect = hero.getBoundingClientRect();
+        if (rect.bottom > -40) {
+          const elapsed = now - startTime;
+          const assemble = Math.min(1, elapsed / 520);
+          const rot = elapsed * 0.002;
+
+          ctx.fillStyle = "#090e16";
+          ctx.fillRect(0, 0, w, h);
+
+          for (const st of stars) {
+            const a = 0.18 + 0.48 * (0.5 + 0.5 * Math.sin(elapsed * 0.004 + st.phase));
+            ctx.fillStyle = `rgba(244, 247, 251, ${a.toFixed(2)})`;
+            ctx.fillRect(st.rx * w, st.ry * h, st.r, st.r);
+          }
+
+          const scale = Math.min(w * 0.36, h * 0.25);
+          const cx = w / 2;
+          const cy = h * 0.41;
+          const fontSize = Math.max(10, Math.round(scale * 0.088));
+          ctx.font = `600 ${fontSize}px Consolas, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const projected = [];
+          for (const p of points) {
+            const a = p.theta + rot;
+            const px = Math.cos(a) * p.r;
+            const pz = Math.sin(a) * p.r;
+            const scatter = (1 - assemble) * 0.6;
+            const sx = cx + (px + Math.sin(p.seed) * scatter) * scale;
+            const sy = cy + (p.y + Math.cos(p.seed) * scatter * 0.5) * scale;
+            projected.push({ sx, sy, pz, p });
+          }
+          projected.sort((a, b) => a.pz - b.pz);
+
+          for (const item of projected) {
+            const { sx, sy, pz, p } = item;
+            const front = pz >= 0;
+            const alpha = p.kind === "floor"
+              ? 0.25
+              : Math.max(0.26, Math.min(1, 0.58 + pz * 0.5)) * assemble;
+
+            let color, glyph;
+            if (p.kind === "star") {
+              color = "#f5c076";
+              glyph = front ? "#" : "*";
+            } else if (p.kind === "ornament") {
+              color = ORN_COLORS[Math.floor((elapsed / 260 + p.seed) % ORN_COLORS.length)];
+              glyph = front ? "@" : "*";
+            } else if (p.kind === "floor") {
+              color = "#7dd3fc";
+              glyph = ".";
+            } else {
+              color = PINE_COLORS[p.seed % PINE_COLORS.length];
+              const list = front ? GLYPHS_FRONT : GLYPHS_BACK;
+              glyph = list[(p.seed + Math.floor(elapsed / 300)) % list.length];
+            }
+
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.fillText(glyph, sx, sy);
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
