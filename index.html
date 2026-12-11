@@ -493,7 +493,7 @@
 
     <div id="statusBox" class="card status-card">
       <div id="statusMsg">Memuat fotomu...</div>
-      <button id="retryLoadBtn" class="btn btn-secondary btn-sm hidden" type="button">Muat ulang</button>
+      <button id="retryLoadBtn" class="btn btn-secondary btn-sm hidden" type="button">Refresh</button>
     </div>
 
     <div id="photoContent" class="hidden">
@@ -501,24 +501,24 @@
         <img id="compImg" alt="Hasil Photo Strip">
         <button id="dlCompBtn" class="btn btn-primary dl-full" type="button">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Unduh photo strip
+          Download Photo Strip 
         </button>
       </div>
 
       <div id="gifCard" class="gif-card hidden">
         <div class="gif-card-head">
-          <div class="section-title">&gt; Animasi GIF</div>
+          <div class="section-title">&gt; GIF!</div>
           <span class="gif-pill">Pose 1–4</span>
         </div>
         <img id="gifImg" class="gif-preview-img" alt="Animasi GIF gabungan 4 foto">
         <button id="dlGifBtn" class="btn btn-secondary dl-full" type="button">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Unduh animasi GIF
+          Download GIF
         </button>
       </div>
 
       <div class="card">
-        <div class="section-title">&gt; Foto asli satuan</div>
+        <div class="section-title">&gt; Checkout the photos!</div>
         <div class="raw-tap-hint">Ketuk gambar untuk memperbesar pratinjau</div>
         <div id="rawGrid" class="raw-grid"></div>
         <div class="ios-hint">
@@ -540,7 +540,7 @@
       </div>
       <div class="lb-controls">
         <button id="lbPrevBtn" class="btn btn-secondary lb-nav" type="button" aria-label="Foto sebelumnya">&larr;</button>
-        <button id="lbDlBtn" class="btn btn-primary lb-dl" type="button">Unduh foto ini</button>
+        <button id="lbDlBtn" class="btn btn-primary lb-dl" type="button">Download foto ini</button>
         <button id="lbNextBtn" class="btn btn-secondary lb-nav" type="button" aria-label="Foto berikutnya">&rarr;</button>
       </div>
     </div>
@@ -853,6 +853,7 @@
         } else if (rawUrls.length >= 2) {
           gifCard.classList.remove("hidden");
           gifImg.src = rawUrls[0];
+          const origGifBtnHtml = dlGifBtn.innerHTML;
           dlGifBtn.disabled = true;
           dlGifBtn.textContent = "Menyiapkan animasi GIF...";
           buildClientFallbackGif(rawUrls).then((gifBlob) => {
@@ -861,7 +862,7 @@
             gifImg.src = blobUrl;
             gifImg.onclick = () => openLightbox([{ title: "Animasi GIF (Pose 1–4)", url: blobUrl, dlName: gifDlName }], 0);
             dlGifBtn.disabled = false;
-            dlGifBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Unduh animasi GIF`;
+            dlGifBtn.innerHTML = origGifBtnHtml;
             dlGifBtn.onclick = () => {
               const a = document.createElement("a");
               a.href = blobUrl;
