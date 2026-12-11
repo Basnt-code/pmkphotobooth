@@ -270,6 +270,50 @@
       transform: scale(0.98);
     }
 
+    .gif-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gif-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gif-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-deep);
+      border: 1px solid rgba(245, 192, 118, 0.35);
+      color: var(--xmas-gold);
+    }
+
+    .gif-preview-img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-deep);
+      display: block;
+      cursor: zoom-in;
+      transition: transform 180ms ease;
+    }
+
+    .gif-preview-img:active {
+      transform: scale(0.98);
+    }
+
     .dl-full {
       width: 100%;
       height: 44px;
@@ -461,6 +505,18 @@
         </button>
       </div>
 
+      <div id="gifCard" class="gif-card hidden">
+        <div class="gif-card-head">
+          <div class="section-title">&gt; Animasi GIF</div>
+          <span class="gif-pill">Pose 1–4</span>
+        </div>
+        <img id="gifImg" class="gif-preview-img" alt="Animasi GIF gabungan 4 foto">
+        <button id="dlGifBtn" class="btn btn-secondary dl-full" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Unduh animasi GIF
+        </button>
+      </div>
+
       <div class="card">
         <div class="section-title">&gt; Foto asli satuan</div>
         <div class="raw-tap-hint">Ketuk gambar untuk memperbesar pratinjau</div>
@@ -580,6 +636,141 @@
         }
       }
 
+      // Compact client-side GIF89a encoder fallback (used only for older sessions without pre-built animasi.gif)
+      function encodeGif89a(framesRGBA, width, height, delayCs = 52) {
+        const out = [];
+        const pushStr = (str) => { for (let i = 0; i < str.length; i++) out.push(str.charCodeAt(i)); };
+        const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
+
+        // Global 256-color palette: 6x6x6 RGB cube (0..215) + 40 grayscale levels (216..255)
+        const pal = new Uint8Array(256 * 3);
+        let p = 0;
+        for (let r = 0; r < 6; r++) {
+          for (let g = 0; g < 6; g++) {
+            for (let b = 0; b < 6; b++) {
+              pal[p++] = Math.round(r * 51);
+              pal[p++] = Math.round(g * 51);
+              pal[p++] = Math.round(b * 51);
+            }
+          }
+        }
+        for (let i = 0; i < 40; i++) {
+          const v = Math.round((i / 39) * 255);
+          pal[p++] = v; pal[p++] = v; pal[p++] = v;
+        }
+
+        pushStr("GIF89a");
+        pushU16(width);
+        pushU16(height);
+        out.push(0xf7, 0x00, 0x00); // GCT flag, 8-bit color, 256 colors
+        for (let i = 0; i < pal.length; i++) out.push(pal[i]);
+
+        // NETSCAPE2.0 infinite loop extension
+        out.push(0x21, 0xff, 0x0b);
+        pushStr("NETSCAPE2.0");
+        out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+        const lzwEncode = (indices) => {
+          const minCodeSize = 8;
+          const clearCode = 256;
+          const eoiCode = 257;
+          const subBytes = [];
+          let bitBuf = 0;
+          let bitCnt = 0;
+          const writeBits = (code, size) => {
+            bitBuf |= (code << bitCnt);
+            bitCnt += size;
+            while (bitCnt >= 8) {
+              subBytes.push(bitBuf & 0xff);
+              bitBuf >>= 8;
+              bitCnt -= 8;
+            }
+          };
+
+          let codeSize = minCodeSize + 1;
+          let nextCode = eoiCode + 1;
+          let dict = new Map();
+          writeBits(clearCode, codeSize);
+
+          let prefix = indices[0];
+          for (let i = 1; i < indices.length; i++) {
+            const k = indices[i];
+            const key = (prefix << 8) | k;
+            const found = dict.get(key);
+            if (found !== undefined) {
+              prefix = found;
+            } else {
+              writeBits(prefix, codeSize);
+              if (nextCode < 4096) {
+                dict.set(key, nextCode++);
+                if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+              } else {
+                writeBits(clearCode, codeSize);
+                dict = new Map();
+                codeSize = minCodeSize + 1;
+                nextCode = eoiCode + 1;
+              }
+              prefix = k;
+            }
+          }
+          writeBits(prefix, codeSize);
+          writeBits(eoiCode, codeSize);
+          if (bitCnt > 0) subBytes.push(bitBuf & 0xff);
+
+          const blocks = [minCodeSize];
+          for (let i = 0; i < subBytes.length; i += 255) {
+            const len = Math.min(255, subBytes.length - i);
+            blocks.push(len);
+            for (let j = 0; j < len; j++) blocks.push(subBytes[i + j]);
+          }
+          blocks.push(0);
+          return blocks;
+        };
+
+        for (const rgba of framesRGBA) {
+          const indices = new Uint8Array(width * height);
+          for (let i = 0, j = 0; i < indices.length; i++, j += 4) {
+            const r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+            const ri = Math.round(r / 51), gi = Math.round(g / 51), bi = Math.round(b / 51);
+            indices[i] = ri * 36 + gi * 6 + bi;
+          }
+          // Graphic Control Extension
+          out.push(0x21, 0xf9, 0x04, 0x04);
+          pushU16(delayCs);
+          out.push(0x00, 0x00);
+          // Image Descriptor
+          out.push(0x2c);
+          pushU16(0); pushU16(0);
+          pushU16(width); pushU16(height);
+          out.push(0x00);
+          const lzw = lzwEncode(indices);
+          for (let i = 0; i < lzw.length; i++) out.push(lzw[i]);
+        }
+        out.push(0x3b);
+        return new Blob([new Uint8Array(out)], { type: "image/gif" });
+      }
+
+      async function buildClientFallbackGif(rawUrls) {
+        const w = 480, h = 320;
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const gctx = c.getContext("2d", { willReadFrequently: true });
+        const frames = [];
+        for (const url of rawUrls) {
+          const res = await fetch(url, { mode: "cors" });
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          const bmp = await createImageBitmap(blob);
+          const scale = Math.max(w / bmp.width, h / bmp.height);
+          const dw = bmp.width * scale, dh = bmp.height * scale;
+          gctx.drawImage(bmp, (w - dw) / 2, (h - dh) * 0.42, dw, dh);
+          bmp.close();
+          frames.push(gctx.getImageData(0, 0, w, h).data);
+        }
+        if (frames.length < 2) return null;
+        return encodeGif89a(frames, w, h, 52);
+      }
+
       async function loadSession() {
         if (!rawSid) {
           statusMsg.textContent = "Scan QR Code pada layar photobooth Natal PMK Daniel 2026 untuk melihat dan mengunduh softcopy fotomu.";
@@ -640,11 +831,47 @@
         dlBtn.onclick = () => downloadViaBlob(stripUrl, `Natal_PMK_Daniel_2026_Strip_${rawSid}.jpg`, dlBtn);
 
         const rawFiles = meta.raw_files || [];
+        const rawUrls = rawFiles.map((fname) => `${activeBase}/${fname}`);
         const rawItems = rawFiles.map((fname, idx) => ({
           title: `Foto #${idx + 1} / ${rawFiles.length}`,
           url: `${activeBase}/${fname}`,
           dlName: `PMK2026_${rawSid}_foto_${idx + 1}.jpg`,
         }));
+
+        // Animated GIF card (uses pre-built server animasi.gif, or builds client-side GIF for older sessions)
+        const gifCard = document.getElementById("gifCard");
+        const gifImg = document.getElementById("gifImg");
+        const dlGifBtn = document.getElementById("dlGifBtn");
+        const gifDlName = `Natal_PMK_Daniel_2026_GIF_${rawSid}.gif`;
+
+        if (meta.gif_file) {
+          const gifUrl = `${activeBase}/${meta.gif_file}`;
+          gifImg.src = gifUrl;
+          gifImg.onclick = () => openLightbox([{ title: "Animasi GIF (Pose 1–4)", url: gifUrl, dlName: gifDlName }], 0);
+          dlGifBtn.onclick = () => downloadViaBlob(gifUrl, gifDlName, dlGifBtn);
+          gifCard.classList.remove("hidden");
+        } else if (rawUrls.length >= 2) {
+          gifCard.classList.remove("hidden");
+          gifImg.src = rawUrls[0];
+          dlGifBtn.disabled = true;
+          dlGifBtn.textContent = "Menyiapkan animasi GIF...";
+          buildClientFallbackGif(rawUrls).then((gifBlob) => {
+            if (!gifBlob) { gifCard.classList.add("hidden"); return; }
+            const blobUrl = URL.createObjectURL(gifBlob);
+            gifImg.src = blobUrl;
+            gifImg.onclick = () => openLightbox([{ title: "Animasi GIF (Pose 1–4)", url: blobUrl, dlName: gifDlName }], 0);
+            dlGifBtn.disabled = false;
+            dlGifBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Unduh animasi GIF`;
+            dlGifBtn.onclick = () => {
+              const a = document.createElement("a");
+              a.href = blobUrl;
+              a.download = gifDlName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            };
+          }).catch(() => { gifCard.classList.add("hidden"); });
+        }
 
         const grid = document.getElementById("rawGrid");
         grid.innerHTML = "";
