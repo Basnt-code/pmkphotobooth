@@ -1,6 +1,13 @@
 {
-  "updated_at": "2026-12-12T14:00:31",
+  "updated_at": "2026-12-12T14:17:17",
   "sessions": [
+    {
+      "session_id": "20261212_141715_b6bf",
+      "template_name": "Starry Scrapbook",
+      "strip_file": "strip.jpg",
+      "gif_file": "animasi.gif",
+      "created_at": "2026-12-12T14:17:17"
+    },
     {
       "session_id": "20261212_140026_b397",
       "template_name": "Starry Scrapbook",
