@@ -485,10 +485,11 @@
   <main id="photosSection" class="share-wrap">
     <div class="share-brand">
       <img id="brandLogo" src="./assets/logo_pmk_daniel.png" alt="Logo PMK Daniel" onerror="this.style.display='none'">
-      <div>
+      <div style="flex:1;">
         <h1>Softcopy Photobooth</h1>
         <p id="sessionSub">Natal PMK Daniel 2026 — Winter.log</p>
       </div>
+      <a href="./gallery.html" class="btn btn-secondary btn-sm">&larr; Galeri</a>
     </div>
 
     <div id="statusBox" class="card status-card">
@@ -553,6 +554,21 @@
 
       const params = new URLSearchParams(window.location.search);
       const rawSid = (params.get("s") || "").replace(/[^a-zA-Z0-9_-]/g, "");
+
+      // If someone opens the root URL without ?s=..., redirect cleanly to gallery.html
+      if (!rawSid && !window.location.pathname.endsWith("/github_viewer.html")) {
+        window.location.replace("./gallery.html");
+        return;
+      }
+
+      // Smooth scroll without putting #photosSection into the URL bar
+      const scrollCue = document.getElementById("scrollCueLink");
+      if (scrollCue) {
+        scrollCue.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.getElementById("photosSection")?.scrollIntoView({ behavior: "smooth" });
+        });
+      }
 
       const statusBox = document.getElementById("statusBox");
       const statusMsg = document.getElementById("statusMsg");

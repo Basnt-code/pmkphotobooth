@@ -429,32 +429,7 @@
           } catch (_) {}
         }
 
-        // 2. Fallback: GitHub Contents API listing sessions/ directory
-        if (GITHUB_REPO && !GITHUB_REPO.includes("__GITHUB")) {
-          try {
-            const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/sessions?ref=${GITHUB_BRANCH}`);
-            if (r.ok) {
-              const items = await r.json();
-              const dirs = (Array.isArray(items) ? items : [])
-                .filter((x) => x.type === "dir")
-                .map((x) => x.name)
-                .sort()
-                .reverse();
-              const metas = await Promise.all(dirs.map(async (sid) => {
-                try {
-                  const mr = await fetch(`${RAW_BASE}/sessions/${sid}/meta.json`);
-                  if (mr.ok) return await mr.json();
-                } catch (_) {}
-                return { session_id: sid, template_name: "Winter.log Strip", strip_file: "strip.jpg", created_at: "" };
-              }));
-              allSessions = metas;
-              renderGrid();
-              return;
-            }
-          } catch (_) {}
-        }
-
-        statusText.textContent = "Belum ada sesi foto yang terunggah ke galeri online.";
+        statusText.textContent = "Belum ada sesi foto yang ditampilkan di galeri.";
         reloadBtn.classList.remove("hidden");
       }
 
