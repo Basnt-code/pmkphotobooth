@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galeri Photobooth — Natal PMK Daniel 2026</title>
+  <title>Photobooth — Natal PMK Daniel 2026</title>
   <style>
     :root {
       --bg-canvas: #090e16;
@@ -294,18 +294,15 @@
         <div class="brand-left">
           <img src="./assets/logo_pmk_daniel.png" alt="Logo PMK Daniel" onerror="this.style.display='none'">
           <div>
-            <div class="brand-title">&lt;Winter.log /&gt; Galeri Foto</div>
+            <div class="brand-title">Photobooth</div>
             <div class="brand-sub">Natal PMK Daniel 2026 — The Warmth of Grace</div>
           </div>
         </div>
-        <span id="countPill" class="count-pill">Memuat...</span>
       </div>
 
       <p class="intro-note">
-        Cari foto grup kamu di bawah, lalu ketuk <strong>Buka &amp; Unduh</strong> untuk melihat animasi Natal serta mengunduh Photo Strip, GIF, dan 4 foto aslinya.
+        Merry Christmas 2026! Semoga damai dan sukacita Natal senantiasa menyertai kita semua.
       </p>
-
-      <div id="filterRow" class="filter-row"></div>
     </header>
 
     <div id="statusBox" class="status-box">
@@ -327,7 +324,6 @@
         : ".";
 
       let allSessions = [];
-      let activeFilter = "Semua";
       let toastTimer = null;
 
       function showToast(msg) {
@@ -354,42 +350,15 @@
         return `${base}?s=${encodeURIComponent(sid)}`;
       }
 
-      function renderFilters() {
-        const row = document.getElementById("filterRow");
-        const names = ["Semua"];
-        allSessions.forEach((s) => {
-          const n = s.template_name || "Strip";
-          if (!names.includes(n)) names.push(n);
-        });
-        row.innerHTML = "";
-        if (names.length <= 2) return;
-        names.forEach((name) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip" + (activeFilter === name ? " active" : "");
-          b.textContent = name;
-          b.addEventListener("click", () => {
-            activeFilter = name;
-            renderFilters();
-            renderGrid();
-          });
-          row.appendChild(b);
-        });
-      }
-
       function renderGrid() {
         const grid = document.getElementById("galleryGrid");
-        const list = activeFilter === "Semua"
-          ? allSessions
-          : allSessions.filter((s) => (s.template_name || "Strip") === activeFilter);
-
-        document.getElementById("countPill").textContent = `${list.length} sesi foto`;
+        const list = allSessions;
         grid.innerHTML = "";
 
         if (!list.length) {
           grid.classList.add("hidden");
           document.getElementById("statusBox").classList.remove("hidden");
-          document.getElementById("statusText").textContent = "Belum ada foto pada kategori ini.";
+          document.getElementById("statusText").textContent = "Belum ada foto di galeri.";
           return;
         }
 
@@ -452,7 +421,6 @@
               if (Array.isArray(data.sessions)) {
                 allSessions = data.sessions;
                 allSessions.sort((a, b) => String(b.created_at || b.session_id).localeCompare(String(a.created_at || a.session_id)));
-                renderFilters();
                 renderGrid();
                 return;
               }
@@ -479,14 +447,12 @@
                 return { session_id: sid, template_name: "Winter.log Strip", strip_file: "strip.jpg", created_at: "" };
               }));
               allSessions = metas;
-              renderFilters();
               renderGrid();
               return;
             }
           } catch (_) {}
         }
 
-        document.getElementById("countPill").textContent = "0 sesi";
         statusText.textContent = "Belum ada sesi foto yang terunggah ke galeri online.";
         reloadBtn.classList.remove("hidden");
       }
