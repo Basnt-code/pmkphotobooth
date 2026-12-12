@@ -365,20 +365,21 @@
         document.getElementById("statusBox").classList.add("hidden");
         grid.classList.remove("hidden");
 
-        list.forEach((s) => {
+        list.forEach((s, idx) => {
           const sid = s.session_id;
           const stripFile = s.strip_file || "strip.jpg";
           const imgUrl = `${RAW_BASE}/sessions/${sid}/${stripFile}`;
           const viewHref = `./?s=${encodeURIComponent(sid)}`;
+          const memNum = String(idx + 1).padStart(2, "0");
 
           const card = document.createElement("article");
           card.className = "sess-card";
           card.innerHTML = `
-            <a class="strip-link" href="${viewHref}" aria-label="Buka foto ${sid}">
+            <a class="strip-link" href="${viewHref}" aria-label="Buka Memory #${memNum}">
               <img src="${imgUrl}" alt="Photo strip ${sid}" loading="lazy">
             </a>
             <div class="sess-meta">
-              <div class="sess-tpl">${s.template_name || "Winter.log Strip"}</div>
+              <div class="sess-tpl">Memory #${memNum}</div>
               <div class="sess-time">${formatTime(s.created_at, sid)}</div>
             </div>
             <div class="sess-actions">
