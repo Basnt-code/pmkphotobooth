@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T13:45:51",
+  "updated_at": "2026-12-12T13:49:03",
   "sessions": [
     {
       "session_id": "20261211_200634_eef0",
@@ -7,13 +7,6 @@
       "strip_file": "strip.jpg",
       "gif_file": "animasi.gif",
       "created_at": "2026-12-11T20:06:35"
-    },
-    {
-      "session_id": "20261211_200429_83c2",
-      "template_name": "Starry Scrapbook",
-      "strip_file": "strip.jpg",
-      "gif_file": "animasi.gif",
-      "created_at": "2026-12-11T20:04:30"
     },
     {
       "session_id": "20261211_200332_5379",
@@ -203,41 +196,6 @@
       "strip_file": "strip.jpg",
       "gif_file": "animasi.gif",
       "created_at": "2026-12-11T15:39:34"
-    },
-    {
-      "session_id": "20261211_132208_2c62",
-      "template_name": "Starry Scrapbook",
-      "strip_file": "strip.jpg",
-      "gif_file": "",
-      "created_at": "2026-12-11T13:22:08"
-    },
-    {
-      "session_id": "20261211_125633_a71b",
-      "template_name": "Starry Scrapbook",
-      "strip_file": "strip.jpg",
-      "gif_file": "",
-      "created_at": "2026-12-11T12:56:33"
-    },
-    {
-      "session_id": "20261210_212556_cc7a",
-      "template_name": "Winter.log ASCII",
-      "strip_file": "strip.jpg",
-      "gif_file": "animasi.gif",
-      "created_at": "2026-12-10T21:25:57"
-    },
-    {
-      "session_id": "20261210_174143_f918",
-      "template_name": "Starry Scrapbook",
-      "strip_file": "strip.jpg",
-      "gif_file": "",
-      "created_at": "2026-12-10T17:41:43"
-    },
-    {
-      "session_id": "20261210_174104_b1cc",
-      "template_name": "Starry Scrapbook",
-      "strip_file": "strip.jpg",
-      "gif_file": "",
-      "created_at": "2026-12-10T17:41:05"
     }
   ]
 }
