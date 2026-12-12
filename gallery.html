@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri Photobooth — Natal PMK Daniel 2026</title>
+  <style>
+    :root {
+      --bg-canvas: #090e16;
+      --bg-deep: #0e1622;
+      --surface-card: #121d2d;
+      --hairline: rgba(148, 179, 214, 0.18);
+      --hairline-strong: rgba(148, 179, 214, 0.34);
+      --text-primary: #f4f7fb;
+      --text-secondary: #b4c6d8;
+      --text-muted: #7288a1;
+      --xmas-pine: #16a34a;
+      --xmas-pine-bright: #4ade80;
+      --xmas-gold: #f5c076;
+      --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .gal-header {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-left img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: contain;
+      background-color: #ffffff;
+      border: 1.5px solid var(--xmas-gold);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--xmas-gold);
+    }
+
+    .brand-sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .count-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-deep);
+      border: 1px dashed rgba(74, 222, 128, 0.45);
+      color: var(--xmas-pine-bright);
+      white-space: nowrap;
+    }
+
+    .intro-note {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-deep);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .chip.active {
+      border-color: var(--xmas-gold);
+      color: var(--xmas-gold);
+      background-color: rgba(245, 192, 118, 0.12);
+      font-weight: 600;
+    }
+
+    /* Grid */
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .gal-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .gal-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .sess-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .sess-card:hover {
+      border-color: var(--xmas-gold);
+      transform: translateY(-2px);
+    }
+
+    .strip-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-deep);
+      border-radius: 10px;
+      padding: 8px;
+      text-decoration: none;
+      overflow: hidden;
+    }
+
+    .strip-link img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .sess-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 2px;
+    }
+
+    .sess-tpl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--xmas-gold);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sess-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sess-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 140ms ease, transform 100ms ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      flex: 1;
+      background-color: var(--xmas-pine);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-copy {
+      padding: 0 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-box {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      padding: 9px 14px;
+      border-radius: 10px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--xmas-gold);
+      color: var(--text-primary);
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="gal-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <img src="./assets/logo_pmk_daniel.png" alt="Logo PMK Daniel" onerror="this.style.display='none'">
+          <div>
+            <div class="brand-title">&lt;Winter.log /&gt; Galeri Foto</div>
+            <div class="brand-sub">Natal PMK Daniel 2026 — The Warmth of Grace</div>
+          </div>
+        </div>
+        <span id="countPill" class="count-pill">Memuat...</span>
+      </div>
+
+      <p class="intro-note">
+        Cari foto grup kamu di bawah, lalu ketuk <strong>Buka &amp; Unduh</strong> untuk melihat animasi Natal serta mengunduh Photo Strip, GIF, dan 4 foto aslinya.
+      </p>
+
+      <div id="filterRow" class="filter-row"></div>
+    </header>
+
+    <div id="statusBox" class="status-box">
+      <div id="statusText">Memuat galeri foto...</div>
+      <button id="reloadBtn" class="btn hidden" type="button">Muat ulang</button>
+    </div>
+
+    <section id="galleryGrid" class="gal-grid hidden" aria-label="Daftar sesi foto"></section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const GITHUB_REPO = "Basnt-code/pmkphotobooth";
+      const GITHUB_BRANCH = "main";
+      const RAW_BASE = (GITHUB_REPO && !GITHUB_REPO.includes("__GITHUB"))
+        ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}`
+        : ".";
+
+      let allSessions = [];
+      let activeFilter = "Semua";
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2000);
+      }
+
+      function formatTime(iso, sid) {
+        if (iso) {
+          const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+          if (m) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            return `${Number(m[3])} ${months[Number(m[2]) - 1] || m[2]} · ${m[4]}:${m[5]}`;
+          }
+        }
+        return sid || "";
+      }
+
+      function sessionShareUrl(sid) {
+        const base = window.location.href.replace(/\/gallery\.html.*$/i, "/").replace(/\?.*$/, "");
+        return `${base}?s=${encodeURIComponent(sid)}`;
+      }
+
+      function renderFilters() {
+        const row = document.getElementById("filterRow");
+        const names = ["Semua"];
+        allSessions.forEach((s) => {
+          const n = s.template_name || "Strip";
+          if (!names.includes(n)) names.push(n);
+        });
+        row.innerHTML = "";
+        if (names.length <= 2) return;
+        names.forEach((name) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (activeFilter === name ? " active" : "");
+          b.textContent = name;
+          b.addEventListener("click", () => {
+            activeFilter = name;
+            renderFilters();
+            renderGrid();
+          });
+          row.appendChild(b);
+        });
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById("galleryGrid");
+        const list = activeFilter === "Semua"
+          ? allSessions
+          : allSessions.filter((s) => (s.template_name || "Strip") === activeFilter);
+
+        document.getElementById("countPill").textContent = `${list.length} sesi foto`;
+        grid.innerHTML = "";
+
+        if (!list.length) {
+          grid.classList.add("hidden");
+          document.getElementById("statusBox").classList.remove("hidden");
+          document.getElementById("statusText").textContent = "Belum ada foto pada kategori ini.";
+          return;
+        }
+
+        document.getElementById("statusBox").classList.add("hidden");
+        grid.classList.remove("hidden");
+
+        list.forEach((s) => {
+          const sid = s.session_id;
+          const stripFile = s.strip_file || "strip.jpg";
+          const imgUrl = `${RAW_BASE}/sessions/${sid}/${stripFile}`;
+          const viewHref = `./?s=${encodeURIComponent(sid)}`;
+
+          const card = document.createElement("article");
+          card.className = "sess-card";
+          card.innerHTML = `
+            <a class="strip-link" href="${viewHref}" aria-label="Buka foto ${sid}">
+              <img src="${imgUrl}" alt="Photo strip ${sid}" loading="lazy">
+            </a>
+            <div class="sess-meta">
+              <div class="sess-tpl">${s.template_name || "Winter.log Strip"}</div>
+              <div class="sess-time">${formatTime(s.created_at, sid)}</div>
+            </div>
+            <div class="sess-actions">
+              <a class="btn btn-primary" href="${viewHref}">Buka &amp; Unduh</a>
+              <button class="btn btn-copy" type="button" title="Salin link sesi ini">Salin</button>
+            </div>
+          `;
+          card.querySelector(".btn-copy").addEventListener("click", async () => {
+            const url = sessionShareUrl(sid);
+            try {
+              await navigator.clipboard.writeText(url);
+              showToast("Link foto disalin");
+            } catch (_) {
+              window.prompt("Salin link foto:", url);
+            }
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      async function loadGallery() {
+        const statusBox = document.getElementById("statusBox");
+        const statusText = document.getElementById("statusText");
+        const reloadBtn = document.getElementById("reloadBtn");
+        statusBox.classList.remove("hidden");
+        reloadBtn.classList.add("hidden");
+        statusText.textContent = "Memuat galeri foto...";
+
+        // 1. Primary fast path: sessions/index.json (zero API rate-limit)
+        const candidates = [
+          `${RAW_BASE}/sessions/index.json?t=${Date.now()}`,
+          `./sessions/index.json?t=${Date.now()}`,
+        ];
+
+        for (const url of candidates) {
+          try {
+            const r = await fetch(url, { cache: "no-store" });
+            if (r.ok) {
+              const data = await r.json();
+              if (Array.isArray(data.sessions)) {
+                allSessions = data.sessions;
+                allSessions.sort((a, b) => String(b.created_at || b.session_id).localeCompare(String(a.created_at || a.session_id)));
+                renderFilters();
+                renderGrid();
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 2. Fallback: GitHub Contents API listing sessions/ directory
+        if (GITHUB_REPO && !GITHUB_REPO.includes("__GITHUB")) {
+          try {
+            const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/sessions?ref=${GITHUB_BRANCH}`);
+            if (r.ok) {
+              const items = await r.json();
+              const dirs = (Array.isArray(items) ? items : [])
+                .filter((x) => x.type === "dir")
+                .map((x) => x.name)
+                .sort()
+                .reverse();
+              const metas = await Promise.all(dirs.map(async (sid) => {
+                try {
+                  const mr = await fetch(`${RAW_BASE}/sessions/${sid}/meta.json`);
+                  if (mr.ok) return await mr.json();
+                } catch (_) {}
+                return { session_id: sid, template_name: "Winter.log Strip", strip_file: "strip.jpg", created_at: "" };
+              }));
+              allSessions = metas;
+              renderFilters();
+              renderGrid();
+              return;
+            }
+          } catch (_) {}
+        }
+
+        document.getElementById("countPill").textContent = "0 sesi";
+        statusText.textContent = "Belum ada sesi foto yang terunggah ke galeri online.";
+        reloadBtn.classList.remove("hidden");
+      }
+
+      document.getElementById("reloadBtn").addEventListener("click", loadGallery);
+      loadGallery();
+    })();
+  </script>
+</body>
+</html>
