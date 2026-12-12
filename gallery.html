@@ -138,24 +138,25 @@
     /* Grid */
     .gal-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
     @media (min-width: 640px) {
       .gal-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
       }
     }
 
     @media (min-width: 900px) {
       .gal-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
     .sess-card {
+      min-width: 0;
       background-color: var(--surface-card);
       border: 1px solid var(--hairline);
       border-radius: 14px;
@@ -241,10 +242,12 @@
 
     .btn-primary {
       flex: 1;
+      min-width: 0;
       background-color: var(--xmas-pine);
       border-color: transparent;
       color: #ffffff;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .btn-copy {
@@ -410,7 +413,7 @@
               <div class="sess-time">${formatTime(s.created_at, sid)}</div>
             </div>
             <div class="sess-actions">
-              <a class="btn btn-primary" href="${viewHref}">Buka &amp; Unduh</a>
+              <a class="btn btn-primary" href="${viewHref}">Buka Foto</a>
               <button class="btn btn-copy" type="button" title="Salin link sesi ini">Salin</button>
             </div>
           `;
